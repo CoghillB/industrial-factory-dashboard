@@ -1,11 +1,11 @@
 // components/AmperageChart.tsx
 'use client';
 
+import { CategoryScale, Chart, Filler, Legend, LinearScale, LineController, LineElement, PointElement, Title, Tooltip } from 'chart.js';
 import { useEffect, useRef } from "react";
-import { Chart, CategoryScale, LinearScale, LineController, LineElement, PointElement, Title, Tooltip, Legend, Filler } from 'chart.js';
 
 // Register Chart.js components (Required for Next.js 13+)
-Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
+Chart.register(CategoryScale, LinearScale, LineController, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
 export default function AmperageChart() {
     const chartRef = useRef<Chart | null>(null);

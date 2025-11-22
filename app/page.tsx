@@ -1,11 +1,10 @@
 // app/page.tsx
 'use client'
 
-// Note: In Next.js 15, useActionState is the new name for useFormState. 
-// If you are on Next 14, use 'react-dom' import { useFormState } from 'react-dom';
-import { useState } from 'react'; // Using simple state for compatibility
-import { calculateDropAction } from './actions/calculate';
 import AmperageChart from '@/components/AmperageChart';
+import ConduitVisualizer from '@/components/ConduitVisualizer';
+import { useState } from 'react';
+import { calculateVoltageDropAction } from './actions/calculate';
 
 export default function Dashboard() {
   const [result, setResult] = useState<string | null>(null);
@@ -19,7 +18,7 @@ export default function Dashboard() {
     setResult(null);
 
     // Call the Server Action directly
-    const response = await calculateDropAction(null, formData);
+    const response = await calculateVoltageDropAction({ success: false }, formData);
 
     if (response.success && response.data) {
       setResult(response.data);
@@ -32,9 +31,9 @@ export default function Dashboard() {
   return (
     <main className="min-h-screen bg-gray-50 p-8 font-sans">
       <div className="max-w-4xl mx-auto space-y-8">
-        
+
         <header>
-          <h1 className="text-3xl font-bold text-gray-900">Southwire Feeder Monitor</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Industrial Feeder Monitor</h1>
           <p className="text-gray-600">Industrial Precision & Real-Time Telemetry</p>
         </header>
 
@@ -47,49 +46,49 @@ export default function Dashboard() {
         {/* SECTION 2: Precision Calculator */}
         <section className="bg-white p-6 rounded shadow border border-gray-200">
           <h2 className="text-xl font-semibold mb-4 text-gray-800">Voltage Drop Calculator</h2>
-          
+
           <form action={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
+
             {/* Input: Length */}
             <div>
               <label className="block text-sm font-medium text-gray-700">Length (Feet)</label>
-              <input 
-                name="length" 
-                type="number" 
+              <input
+                name="length"
+                type="number"
                 defaultValue="500"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
-                required 
+                className="mt-1 block w-full rounded-md border-gray-300 text-black shadow-sm p-2 border"
+                required
               />
             </div>
 
             {/* Input: Current */}
             <div>
               <label className="block text-sm font-medium text-gray-700">Current (Amps)</label>
-              <input 
-                name="current" 
-                type="number" 
+              <input
+                name="current"
+                type="number"
                 defaultValue="400"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
-                required 
+                className="mt-1 block w-full rounded-md border-gray-300 text-black shadow-sm p-2 border"
+                required
               />
             </div>
 
             {/* Input: Resistance */}
             <div>
               <label className="block text-sm font-medium text-gray-700">Resistance (Ω/kft)</label>
-              <input 
-                name="resistance" 
-                type="number" 
-                step="0.001" 
+              <input
+                name="resistance"
+                type="number"
+                step="0.001"
                 defaultValue="0.029"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"
-                required 
+                className="mt-1 block w-full rounded-md border-gray-300 text-black shadow-sm p-2 border"
+                required
               />
             </div>
 
             <div className="md:col-span-3">
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 disabled={isPending}
                 className="w-full bg-blue-900 text-white py-2 px-4 rounded hover:bg-blue-800 disabled:bg-gray-400"
               >
@@ -113,6 +112,38 @@ export default function Dashboard() {
             )}
           </div>
         </section>
+
+        {/* SECTION 3: Conduit Visualizer (The new part) */}
+        <div className="mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200">
+          <h2 className="text-xl font-bold text-gray-800 mb-4">Conduit Fill Visualizer</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+
+            {/* Controls */}
+            <div className="space-y-4">
+              <p className="text-gray-600">Simulate a wire bundle to see if it fits.</p>
+
+              {/* Simulation of the logic we tested */}
+              <div className="p-4 bg-white text-black rounded border">
+                <p className="font-mono text-sm">Conduit ID: 1.0</p>
+                <p className="font-mono text-sm">Wire OD: 10.3mm</p>
+                <p className="font-mono text-sm">Count: 2 Wires</p>
+                <div className="mt-2 pt-2 border-t">
+                  <p className="font-bold">Calculated Fill: 32.89%</p>
+                  <p className="text-sm text-gray-500">NEC 2020 Limit: 31% (FAIL)</p>
+                  <p className="text-sm text-gray-500">NEC 2026 Limit: 35% (PASS)</p>
+                </div>
+              </div>
+            </div>
+
+            {/* The Canvas */}
+            <ConduitVisualizer
+              conduitIDInches={1.0}
+              fillPercentage={32.89}
+              isCompliant={false} // Hardcoded to FAIL (NEC 2020) for demo
+            />
+          </div>
+        </div>
 
       </div>
     </main>

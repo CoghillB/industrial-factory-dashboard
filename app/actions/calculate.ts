@@ -1,5 +1,5 @@
 // app/actions/calculate.ts
-'user server'; // <--- Critical: This ensures the code NEVER runs on the client side
+'use server'; // <--- Critical: This ensures the code NEVER runs on the client side
 
 import { calculateVoltageDrop } from "@/lib/physics";
 import { asAmps, asFeet, asOhms, formatVolts } from "@/lib/types";
